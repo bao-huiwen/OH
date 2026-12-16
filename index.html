@@ -24,9 +24,18 @@ h1{font-weight:500;font-size:clamp(38px,6vh,66px);letter-spacing:.2em;text-inden
 .card svg{width:100%;height:100%}.card i{position:absolute;left:27%;top:36%;width:46%;aspect-ratio:1}
 .card.active,.single{box-shadow:0 0 0 2px #efcf90,0 0 32px #ffca6777,0 15px 40px #000b}
 .card:not(.active,.single):hover{translate:0 -10px}
-.gather .card{transform:translate(-50%,-50%) rotate(-6deg)!important}
+.mixing .card{transition:none;pointer-events:none;will-change:transform}
+.mixing .card:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 31%,#f6bc5233 44%,#fff2ba99 50%,transparent 65%);transform:translateX(-155%);animation:gild .65s 1.48s ease-out forwards}
+@keyframes gild{to{transform:translateX(155%)}}
+.magic{position:absolute;inset:0;pointer-events:none;color:#ffe29b}
+.magic svg{position:absolute;inset:0;margin:auto;width:min(95vw,calc(var(--w)*2.24));height:auto;filter:drop-shadow(0 0 6px #ffae30)}
+.magic i,.flare{position:absolute;left:50%;top:50%;z-index:55;background:#fff4cd;box-shadow:0 0 6px #ffc76f,0 0 16px #ffae43;border-radius:100%;width:7px;height:2px}
+.magic i:nth-child(3n){width:4px;height:4px}
+.flare{width:100%;left:0;height:3px;background:linear-gradient(90deg,transparent,#fff7cd,transparent);box-shadow:0 0 21px 5px #ffbd5077}
+#shuffle:disabled{letter-spacing:1px}
+#go:disabled{opacity:.68}
 nav{position:absolute;top:77%;width:100%;gap:19px;font:17px Georgia,serif;letter-spacing:2px}
-nav button{width:42px;height:42px;font-size:28px;font-weight:200}nav span{min-width:89px}nav small{color:#a2b6ae;font-size:15px}
+nav button{width:42px;height:42px;font-size:28px;font-weight:200}nav:before{content:"";order:1;width:46px;height:1px;background:linear-gradient(90deg,transparent,#dbba81,transparent)}#next{order:2}
 .actions{position:absolute;top:85%;width:100%;gap:18px}
 .btn{height:54px;min-width:143px;display:flex;align-items:center;justify-content:center;gap:11px;letter-spacing:4px;border:1px solid #cba869;border-radius:6px;background:#0a1b20bd}
 .gold{background:linear-gradient(115deg,#d4ac67,#ffe6ad 45%,#dbb475);min-width:214px;color:#302417;font-weight:bold;box-shadow:inset 0 0 0 3px #e6bf80,inset 0 0 0 4px #936c39,0 0 27px #eabb5624;font-size:18px}
@@ -47,7 +56,7 @@ dialog p{text-align:left;line-height:2;color:#dce4db;font-size:15px}dialog butto
 [hidden]{display:none!important}
 @media(max-width:760px){
 main{--w:min(41vw,21.8vh,184px)}header{padding:18px 5%}.brand{font-size:18px;gap:5px}.brand i{width:35px;height:35px}.tools{gap:10px}.round{width:35px;height:35px}
-.intro{top:13%}nav{top:76%}.moon{width:158px;height:30px}h1{font-size:min(10vw,5.6vh);margin:1.6vh 0}.sub{font-size:14px;letter-spacing:2px}
+.intro{top:13%}nav{top:76%}.moon{width:158px;height:30px}h1{font-size:min(10vw,5.6vh);margin:1.6vh 0}.sub{font-size:min(14px,3.7vw);letter-spacing:min(2px,.5vw)}
 .actions{gap:12px}.btn{min-width:30vw;height:49px;font-size:15px;letter-spacing:2px;gap:7px}.gold{min-width:49vw}.step{bottom:3%}.step em{width:23px}
 }
 @media(max-height:730px){.step{bottom:1%}.actions{top:84.5%}.btn{height:46px}.intro{top:10.5%}h1{margin:1vh 0}.moon{height:28px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -65,12 +74,12 @@ main{--w:min(41vw,21.8vh,184px)}header{padding:18px 5%}.brand{font-size:18px;gap
 <button id="help" class="round" aria-label="玩法说明"><svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6 3.5Q12 12.5 12 15M12 19v.2"/></svg></button></div></header>
 <div class="intro" aria-live="polite">
 <svg class="moon" viewBox="0 0 196 38" fill="#ebc98b"><defs><radialGradient id="sun" cx=".35" cy=".3" r=".8"><stop stop-color="#fff4cc"/><stop offset="1" stop-color="#d4a454"/></radialGradient><g id="phase"><path d="M0 19h37m22 0h16" stroke="#d6b371" stroke-width=".7"/><path d="M21 15l2 3 4 1-4 1-2 3-1-3-4-1 4-1ZM53 10a9 9 0 1 0 0 18 11 11 0 0 1 0-18"/></g></defs><use href="#phase"/><use href="#phase" transform="translate(196) scale(-1 1)"/><circle cx="98" cy="19" r="17" fill="none" stroke="#ebc98b" stroke-width=".6"/><circle cx="98" cy="19" r="13" fill="url(#sun)"/></svg>
-<h1 id="title">OH 心象卡</h1><div id="sub" class="sub">静心默念你的问题，凭直觉选一张牌</div></div>
-<section id="stage" aria-label="左右滑动或用方向键选牌"><div id="fan"></div><div id="solo"></div></section>
-<nav id="nav"><button aria-label="上一张" id="prev">‹</button><span id="position"></span><button aria-label="下一张" id="next">›</button></nav>
+<h1 id="title">OH 心象卡</h1><div id="sub" class="sub">可先洗牌，左右拖动，点击任意一张翻开</div></div>
+<section id="stage" aria-label="可先洗牌，左右拖动或用方向键选牌，点击任意一张牌翻开"><div id="fan"></div><div id="solo"></div></section>
+<nav id="nav"><button aria-label="上一张" id="prev">‹</button><button aria-label="下一张" id="next">›</button></nav>
 <div class="actions"><button class="btn" id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg>洗牌</button><button id="go" class="btn gold">确认抽卡</button></div>
 <div class="step"><b class="on">壹 · 抽卡</b><em></em><b>贰 · 解读</b><em></em><b>叁 · 抽数</b></div>
-<dialog id="zoom" aria-label="放大卡面"><img alt="卡面大图"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>壹　想好一个问题，左右滑动牌阵或点击两侧的牌。选好后轻点中央的牌，或点击「确认抽卡」。</p><p>贰　点击卡面可放大查看。若仅显示卡号，请取对应的实体卡。解读结束后再进入下一步。</p><p>叁　从 1 到 88 中独立随机抽取一个数字。点击「重新开始」可为下一位重新洗牌。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
+<dialog id="zoom" aria-label="放大卡面"><img alt="卡面大图"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>壹　静心想好一个问题。可以先洗牌，左右拖动浏览牌阵，点击任意一张牌直接翻开。也可用下方箭头选牌，再点「确认抽卡」翻开中央的牌。</p><p>贰　点击卡面可放大查看。若仅显示卡号，请取对应的实体卡。解读结束后再进入下一步。</p><p>叁　从 1 到 88 中独立随机抽取一个数字。点击「重新开始」可为下一位重新洗牌。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
 </main>
 <script>
 const $=id=>document.getElementById(id),fan=$('fan'),stage=$('stage'),solo=$('solo'),go=$('go'),nav=$('nav'),shuffle=$('shuffle');
@@ -122,7 +131,7 @@ function random(n){let v;do{v=crypto.getRandomValues(new Uint32Array(1))[0]}whil
 let deck=[],index=0,phase=0,busy=false,card=0,num=0;
 function mix(){deck=Array.from({length:88},(_,i)=>i+1);for(let i=87;i;i--){let k=random(i+1);[deck[i],deck[k]]=[deck[k],deck[i]]}index=0}
 function render(){
- let w=fan.firstChild.offsetWidth,dx=w*(innerWidth<760?.265:.245),n=Math.min(22,Math.ceil(innerWidth/2/dx)+2);
+ let w=(fan.querySelector(".card:not([hidden])")||fan.firstChild).offsetWidth,dx=w*(innerWidth<760?.265:.245),n=Math.min(22,Math.ceil(innerWidth/2/dx)+2);
  for(const el of fan.children){
  let i=(+el.dataset.i-index+132)%88-44,k=Math.abs(i),s=el.style;
  el.hidden=k>n;if(el.hidden)continue;
@@ -130,17 +139,96 @@ function render(){
  s.setProperty('--a',a+'deg');s.setProperty('--x',x+'px');s.setProperty('--y',(y+(i?w*.15:-w*.09))+'px');s.zIndex=50-k;
  el.classList.toggle('active',!i);s.filter='brightness('+(i?Math.max(.52,.96-k*.023):1.12)+')'
  }
- $('position').innerHTML=String(index+1).padStart(2,'0')+' <small>/　88</small>'
+
 }
 function move(i){if(busy||phase)return;index=(i+88)%88;render();tone(index%5)}
 $('prev').onclick=()=>move(index-1);$('next').onclick=()=>move(index+1);
 document.onkeydown=e=>{if(zoom.open||$('guide').open||phase)return;if(e.key==='ArrowLeft')move(index-1);if(e.key==='ArrowRight')move(index+1)}
 let start=null,drag=false;
-stage.onpointerdown=e=>{if(!phase&&!busy&&e.isPrimary){start={x:e.clientX,i:index,button:e.target.closest('.card')};drag=false;stage.setPointerCapture(e.pointerId)}}
-stage.onpointermove=e=>{if(!start||!e.isPrimary)return;let diff=start.x-e.clientX;if(Math.abs(diff)>9)drag=true;if(drag){let target=(start.i+Math.round(diff/Math.max(27,fan.firstChild.offsetWidth*.24))+8800)%88;if(target!==index)move(target)}}
-stage.onpointercancel=()=>start=null;
-stage.onpointerup=e=>{if(!start||!e.isPrimary)return;let b=start.button;start=null;if(!drag&&b){let i=+b.dataset.i;if(i===index)advance();else move(i)}}
-shuffle.onclick=()=>{if(busy||phase)return;busy=true;fan.classList.add('gather');tone();setTimeout(()=>{mix();render();fan.classList.remove('gather');tone(2);setTimeout(()=>busy=false,reduced?0:420)},reduced?0:450)}
+stage.onpointerdown=e=>{
+ if(phase||busy||!e.isPrimary||e.button!==0)return;
+ start={x:e.clientX,y:e.clientY,i:index,button:e.target.closest('.card'),step:Math.max(27,fan.querySelector('.active').offsetWidth*.24)};
+ drag=false;stage.setPointerCapture(e.pointerId)
+}
+stage.onpointermove=e=>{
+ if(!start||!e.isPrimary)return;
+ const dx=start.x-e.clientX;
+ if(Math.hypot(dx,start.y-e.clientY)>9)drag=true;
+ if(drag){const target=(start.i+Math.round(dx/start.step)+8800)%88;if(target!==index)move(target)}
+}
+stage.onpointercancel=stage.onlostpointercapture=e=>{if(e.isPrimary)start=null};
+stage.onpointerup=e=>{
+ if(!start||!e.isPrimary)return;
+ const pick=start;start=null;
+ if(drag||busy||phase||!pick.button||Math.hypot(pick.x-e.clientX,pick.y-e.clientY)>9)return;
+ index=Number(pick.button.dataset.i);advance()
+}
+shuffle.onclick=async()=>{
+ if(busy||phase)return;
+ busy=true;start=null;
+ const anim=[],timers=[],fx=document.createElement('div');
+ const controls=[shuffle,go,$('prev'),$('next')];
+ const label=shuffle.lastChild;
+ const duration=2320;
+ function play(el,frames,ms=duration,delay=0){
+  const a=el.animate(frames,{duration:ms,delay,fill:'both'});
+  anim.push(a);return a
+ }
+ try{
+  if(reduced||!fan.animate){tone(2);return}
+  controls.forEach(b=>b.disabled=true);
+  label.textContent='洗牌中';
+  const cards=[...fan.children].filter(el=>!el.hidden);
+  const w=cards[0].offsetWidth,span=Math.min(w*1.22,innerWidth*.31);
+  fan.classList.add('mixing');
+  fx.className='magic';
+  fx.innerHTML='<svg viewBox="0 0 220 220">'+rings(110,110,103)+'</svg><div class="flare"></div>'+repeat(48,()=>'<i></i>');
+  stage.append(fx);
+  play(fx.firstChild,[
+   {transform:'scale(.42) rotate(-110deg)',opacity:0},
+   {transform:'scale(1) rotate(0deg)',opacity:.85,offset:.32},
+   {transform:'scale(.92) rotate(125deg)',opacity:.65,offset:.62},
+   {transform:'scale(1.26) rotate(175deg)',opacity:0}
+  ],1980);
+  play(fx.querySelector('.flare'),[
+   {transform:'scaleX(0)',opacity:0},{transform:'scaleX(.4)',opacity:1,offset:.23},
+   {transform:'scaleX(1)',opacity:0}
+  ],640,1420);
+  fx.querySelectorAll('i').forEach((el,j)=>{
+   const angle=j*2.4,r=w*(.8+Math.random()*1.65);
+   const pos=t=>'translate('+Math.cos(angle)*r*t+'px,'+Math.sin(angle)*r*.61*t+'px) rotate('+angle+'rad)';
+   play(el,[{transform:pos(.16),opacity:0},{transform:pos(.66),opacity:1,offset:.38},{transform:pos(1)+' scale(.1)',opacity:0}],540+Math.random()*420,j%2?520:1380+Math.random()*200)
+  });
+  const ease='cubic-bezier(.32,0,.17,1)';
+  for(const el of cards){
+   const i=(+el.dataset.i-index+132)%88-44;
+   const depth=Math.abs(i)/Math.max(1,(cards.length-1)/2);
+   const side=i<0?-1:1;
+   const pose=(x,y,a,s,tilt=0)=>'translate(-50%,-50%) translate('+x+'px,'+y+'px) rotate('+a+'deg) scale('+s+') rotateY('+tilt+'deg)';
+   const home=pose(parseFloat(el.style.getPropertyValue('--x')),parseFloat(el.style.getPropertyValue('--y')),parseFloat(el.style.getPropertyValue('--a')),1);
+   const frame=(offset,transform)=>({offset,transform,easing:ease});
+   const stack=pose(i*.55,depth*7,i*.35,.77);
+   play(el,[
+    frame(0,home),frame(.04*(1-depth),home),
+    frame(.22,stack),
+    frame(.385,pose(side*span*(.66+.32*depth),w*(depth*.19-.08),side*(12+depth*18),.73,side*18)),
+    frame(.49,pose(side*span*.38,side*w*.32,-side*10,.72,side*38)),
+    frame(.586,pose(-side*span*(.57+depth*.29),w*(.1-depth*.17),-side*(10+depth*15),.74)),
+    frame(.67+.075*depth,stack),
+    frame(.76+.05*depth,pose(i*1.5,depth*9,i*.65,.89)),
+    frame(.98+.02*depth,home),frame(1,home)
+   ]);
+  }
+  play(shuffle.firstElementChild,[{transform:'rotate(0)'},{transform:'rotate(720deg)'}]);
+  [0,520,890,1140,1450,1590,1810].forEach((t,i)=>timers.push(setTimeout(()=>tone([0,2,3,1,0,2,4][i]),t)));
+  await anim[anim.length-1].finished;
+ }finally{
+  timers.forEach(clearTimeout);anim.forEach(a=>a.cancel());fx.remove();
+  mix();render();void fan.offsetWidth;
+  fan.classList.remove('mixing');controls.forEach(b=>b.disabled=false);
+  label.textContent='洗牌';busy=false
+ }
+}
 let drawVersion=0;
 const zoom=$('zoom');
 zoom.onclick=()=>zoom.close();
@@ -171,7 +259,7 @@ function show(p){
  drawVersion++;
  phase=p;fan.hidden=nav.hidden=shuffle.hidden=!!p;stage.style.cursor=p?'default':'grab';solo.innerHTML='';
  $('title').textContent=['OH 心象卡','等待解读','抽取数字','抽取结果'][p];
- $('sub').textContent=['静心默念你的问题，凭直觉选一张牌','请向现场解读师出示卡号','静心片刻，从 1 至 88 中抽取一个数字','心象卡 · 第 '+card+' 号'][p];
+ $('sub').textContent=['可先洗牌，左右拖动，点击任意一张翻开','请向现场解读师出示卡号','静心片刻，从 1 至 88 中抽取一个数字','心象卡 · 第 '+card+' 号'][p];
  go.textContent=['确认抽卡','下一步 · 抽数字','开始抽取','重新开始'][p];
  document.querySelectorAll('.step b').forEach((b,i)=>b.classList.toggle('on',i===Math.min(p,2)));
  if(!p){mix();render()}
