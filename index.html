@@ -50,8 +50,8 @@ dialog p{text-align:left;line-height:2;color:#dce4db;font-size:15px}dialog butto
 .face{position:absolute;inset:0;display:grid;align-content:center;background:radial-gradient(ellipse closest-side,#112227 62%,transparent 98%);text-align:center}
 .face strong{font:normal calc(var(--w)*.38) Georgia;color:#ffdfa0}.face span{letter-spacing:4px;font-size:14px}
 .orbit{width:min(38vh,80vw);aspect-ratio:1;position:relative;display:grid;place-items:center}
-.orbit svg{position:absolute;width:100%;height:100%;animation:spin 90s linear infinite}
-.rolling svg{animation-duration:1.1s}.orbit strong{font:normal min(13vh,25vw) Georgia;text-shadow:0 0 30px #ffd47099}
+.orbit:has(strong[data-short]) strong{font-size:min(8vh,16vw)}.orbit svg{position:absolute;width:100%;height:100%;animation:spin 90s linear infinite}
+.rolling svg{animation-duration:1.1s}.orbit strong{font-weight:500;white-space:nowrap;font-size:min(5.3vh,11vw);letter-spacing:.08em;text-indent:.08em;text-shadow:0 0 30px #ffd47099}
 @keyframes spin{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
 @media(max-width:760px){
@@ -78,8 +78,8 @@ main{--w:min(41vw,21.8vh,184px)}header{padding:18px 5%}.brand{font-size:18px;gap
 <section id="stage" aria-label="可先洗牌，左右拖动或用方向键选牌，点击任意一张牌翻开"><div id="fan"></div><div id="solo"></div></section>
 <nav id="nav"><button aria-label="上一张" id="prev">‹</button><button aria-label="下一张" id="next">›</button></nav>
 <div class="actions"><button class="btn" id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg>洗牌</button><button id="go" class="btn gold">确认抽卡</button></div>
-<div class="step"><b class="on">壹 · 抽卡</b><em></em><b>贰 · 解读</b><em></em><b>叁 · 抽数</b></div>
-<dialog id="zoom" aria-label="放大卡面"><img alt="卡面大图"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>壹　静心想好一个问题。可以先洗牌，左右拖动浏览牌阵，点击任意一张牌直接翻开。也可用下方箭头选牌，再点「确认抽卡」翻开中央的牌。</p><p>贰　点击卡面可放大查看。若仅显示卡号，请取对应的实体卡。解读结束后再进入下一步。</p><p>叁　从 1 到 88 中独立随机抽取一个数字。点击「重新开始」可为下一位重新洗牌。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
+<div class="step"><b class="on">壹 · 抽卡</b><em></em><b>贰 · 解读</b><em></em><b>叁 · 抽词</b></div>
+<dialog id="zoom" aria-label="放大卡面"><img alt="卡面大图"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>壹　静心想好一个问题。可以先洗牌，左右拖动浏览牌阵，点击任意一张牌直接翻开。也可用下方箭头选牌，再点「确认抽卡」翻开中央的牌。</p><p>贰　点击卡面可放大查看。若仅显示卡号，请取对应的实体卡。解读结束后再进入下一步。</p><p>叁　点击「开始抽取」，随机抽出一个词语。点击「重新开始」可为下一位重新洗牌。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
 </main>
 <script>
 const $=id=>document.getElementById(id),fan=$('fan'),stage=$('stage'),solo=$('solo'),go=$('go'),nav=$('nav'),shuffle=$('shuffle');
@@ -128,6 +128,7 @@ function tone(i=0){
 $('sound').onclick=()=>{audio??=new AudioContext();audio.resume();muted=!muted;$('sound').setAttribute('aria-pressed',!muted);$('sound').setAttribute('aria-label',muted?'开启音效':'关闭音效');$('waves').setAttribute('d',muted?'m16 10 5 5m0-5-5 5':'M16 8q4 4 0 8m3-11q7 7 0 14');tone(2)}
 $('help').onclick=()=>$('guide').showModal();
 function random(n){let v;do{v=crypto.getRandomValues(new Uint32Array(1))[0]}while(v>=4294967296-4294967296%n);return v%n}
+const words='羞辱 分享 停止 摄取 梦想 游戏 诙谐 聪明 道歉 等候 孤独 哀伤 丢脸 前进 色情 危险 上司 父亲 丑陋 受害者 敌对 羞愧 尴尬 放开 奇妙 改变 违背 亏欠 坚定 执着 习惯 失败 错误 付出 生气 焦虑 权力游戏 吸引 欢笑 攻击 憎恶 厌烦 犹豫 退省 不喜欢 恐惧 希望 破坏 女人 压抑 幻想 感情 痛苦 同性恋 腐朽 罪恶感 混乱 愚蠢 男性 固执 奴隶 疲惫 强迫 顺应 专家 威胁 谎言 应该 喜悦 循环 孩童 成功 开始 夸赞 躲藏 姿态 消除 母亲 家 弄巧成拙 陌生人 抗拒 憎恨 依赖 爱情 外表 坚定 执着'.split(' ');
 let deck=[],index=0,phase=0,busy=false,card=0,num=0;
 function mix(){deck=Array.from({length:88},(_,i)=>i+1);for(let i=87;i;i--){let k=random(i+1);[deck[i],deck[k]]=[deck[k],deck[i]]}index=0}
 function render(){
@@ -258,9 +259,9 @@ function reveal(id,version){
 function show(p){
  drawVersion++;
  phase=p;fan.hidden=nav.hidden=shuffle.hidden=!!p;stage.style.cursor=p?'default':'grab';solo.innerHTML='';
- $('title').textContent=['OH 心象卡','等待解读','抽取数字','抽取结果'][p];
- $('sub').textContent=['可先洗牌，左右拖动，点击任意一张翻开','请向现场解读师出示卡号','静心片刻，从 1 至 88 中抽取一个数字','心象卡 · 第 '+card+' 号'][p];
- go.textContent=['确认抽卡','下一步 · 抽数字','开始抽取','重新开始'][p];
+ $('title').textContent=['OH 心象卡','等待解读','抽取词语','抽取结果'][p];
+ $('sub').textContent=['可先洗牌，左右拖动，点击任意一张翻开','请向现场解读师出示卡号','静心片刻，抽取属于你的词语','这个词让你想到了什么？'][p];
+ go.textContent=['确认抽卡','下一步 · 抽词','开始抽取','重新开始'][p];
  document.querySelectorAll('.step b').forEach((b,i)=>b.classList.toggle('on',i===Math.min(p,2)));
  if(!p){mix();render()}
  if(p===1){
@@ -269,7 +270,8 @@ function show(p){
  reveal(card,drawVersion);
  }
 
- if(p>=2)solo.innerHTML='<div class="orbit"><svg viewBox="0 0 220 220">'+rings(110,110,102)+'</svg><strong aria-live="polite">'+(p===2?'?':num)+'</strong></div>';
+ if(p>=2)solo.innerHTML='<div class="orbit"><svg viewBox="0 0 220 220">'+rings(110,110,102)+'</svg><strong aria-live="polite">'+(p===2?'?':words[num-1])+'</strong></div>';
+ if(p===3&&words[num-1].length<=2)solo.querySelector('strong').setAttribute('data-short','');
  try{sessionStorage.setItem('yys-oh-v1',JSON.stringify({p,card,num}))}catch{}
 }
 function advance(){
@@ -277,9 +279,24 @@ function advance(){
  if(!phase){card=deck[index];show(1);busy=true;setTimeout(()=>busy=false,750);setTimeout(()=>tone(4),250);return}
  if(phase===1){show(2);busy=true;setTimeout(()=>busy=false,350);return}
  if(phase===3){card=num=0;show(0);return}
- num=random(88)+1;try{sessionStorage.setItem('yys-oh-v1',JSON.stringify({p:3,card,num}))}catch{}busy=true;go.disabled=true;go.textContent='抽取中…';solo.classList.add('rolling');
+ num=random(words.length)+1;try{sessionStorage.setItem('yys-oh-v1',JSON.stringify({p:3,card,num}))}catch{}busy=true;go.disabled=true;go.textContent='抽取中…';solo.classList.add('rolling');
  const out=solo.querySelector('strong');out.setAttribute('aria-live','off');let i=0;
- function tick(){if(i>=25||reduced){solo.classList.remove('rolling');busy=false;go.disabled=false;show(3);tone(0);setTimeout(()=>tone(2),130);setTimeout(()=>tone(4),310);return}out.textContent=random(88)+1;if(i%4===0)tone(i%5);i++;setTimeout(tick,35+i*i*.32)}
+ // Split each original interval in half, keeping the same 2643 ms timeline.
+ const begin=performance.now();
+ let elapsed=0;
+ function tick(){
+  if(i>=50||reduced){
+   solo.classList.remove('rolling');busy=false;go.disabled=false;show(3);
+   tone(0);setTimeout(()=>tone(2),130);setTimeout(()=>tone(4),310);return
+  }
+  let next;
+  do{next=words[random(words.length)]}while(next===out.textContent||(i===49&&next===words[num-1]));
+  out.textContent=next;
+  if(i%8===0)tone((i/2)%5);
+  elapsed+=(35+(Math.floor(i/2)+1)**2*.32)/2;
+  i++;
+  setTimeout(tick,Math.max(0,begin+elapsed-performance.now()))
+ }
  tick()
 }
 go.onclick=advance;
