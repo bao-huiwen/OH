@@ -66,6 +66,19 @@ main{--w:min(41vw,21.8vh,184px)}header{padding:18px 5%}.brand{font-size:18px;gap
 #zoom{width:fit-content;max-width:96vw;max-height:95svh;padding:5px;cursor:zoom-out}
 #zoom img{display:block;max-width:91vw;max-height:83svh;margin:auto}
 #zoom button{padding:10px 16px}
+
+#recall{display:flex;align-items:center;justify-content:center;gap:10px;height:60px;min-width:125px;font-size:15px;letter-spacing:2px}
+#recall img{max-width:65px;max-height:58px;border:1px solid #ebc98b;border-radius:4px;box-shadow:0 2px 10px #0008}
+#recall span{display:grid;gap:3px;text-align:left}
+#recall small{color:#b9c9c2;font-size:12px;letter-spacing:1px}
+#recall:disabled{font-size:13px;letter-spacing:0}
+#retry{pointer-events:auto;font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-top:8px}
+#retry:disabled{opacity:.5}
+@media(max-width:760px),(max-height:730px){
+ #recall{min-width:0;width:min(42vw,150px);gap:6px;height:48px;font-size:14px;letter-spacing:1px}
+ #recall img{max-width:14vw;max-height:46px}
+ #recall:disabled{font-size:12px}
+}
 </style>
 <main>
 <canvas id="land"></canvas>
@@ -77,9 +90,9 @@ main{--w:min(41vw,21.8vh,184px)}header{padding:18px 5%}.brand{font-size:18px;gap
 <h1 id="title">OH 心象卡</h1><div id="sub" class="sub">可先洗牌，左右拖动，点击任意一张翻开</div></div>
 <section id="stage" aria-label="可先洗牌，左右拖动或用方向键选牌，点击任意一张牌翻开"><div id="fan"></div><div id="solo"></div></section>
 <nav id="nav"><button aria-label="上一张" id="prev">‹</button><button aria-label="下一张" id="next">›</button></nav>
-<div class="actions"><button class="btn" id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg>洗牌</button><button id="go" class="btn gold">确认抽卡</button></div>
+<div class="actions"><button class="btn" id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg>洗牌</button><button id="recall" hidden></button><button id="go" class="btn gold">确认抽卡</button></div>
 <div class="step"><b class="on">壹 · 抽卡</b><em></em><b>贰 · 解读</b><em></em><b>叁 · 抽词</b></div>
-<dialog id="zoom" aria-label="放大卡面"><img alt="卡面大图"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>壹　静心想好一个问题。可以先洗牌，左右拖动浏览牌阵，点击任意一张牌直接翻开。也可用下方箭头选牌，再点「确认抽卡」翻开中央的牌。</p><p>贰　点击卡面可放大查看。若仅显示卡号，请取对应的实体卡。解读结束后再进入下一步。</p><p>叁　点击「开始抽取」，随机抽出一个词语。点击「重新开始」可为下一位重新洗牌。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
+<dialog id="zoom" aria-label="放大卡面"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>壹　静心想好一个问题。可以先洗牌，左右拖动浏览牌阵，点击任意一张牌直接翻开。也可用下方箭头选牌，再点「确认抽卡」翻开中央的牌。</p><p>贰　点击卡面可放大查看。若仅显示卡号，请取对应的实体卡。解读结束后再进入下一步。</p><p>叁　点击「开始抽取」，随机抽出一个词语。抽词前后都可以点击「本轮卡面」查看大图。点击「重新开始」会清除本轮记录。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
 </main>
 <script>
 const $=id=>document.getElementById(id),fan=$('fan'),stage=$('stage'),solo=$('solo'),go=$('go'),nav=$('nav'),shuffle=$('shuffle');
@@ -230,46 +243,73 @@ shuffle.onclick=async()=>{
   label.textContent='洗牌';busy=false
  }
 }
-let drawVersion=0;
-const zoom=$('zoom');
+const zoom=$('zoom'),recall=$('recall');
+let current=null;
 zoom.onclick=()=>zoom.close();
-function reveal(id,version){
- const formats=['jpg','png','webp','jpeg'];
+zoom.onclose=()=>{if(current?.status==="ready"&&zoom.contains(current.img))(phase===1?$("picture"):recall).prepend(current.img)};
+function enlarge(){
+ if(current?.status!=='ready')return;
+ zoom.prepend(current.img);
+ zoom.showModal()
+}
+function loadCard(id){
  const img=new Image();
- img.alt='第 '+id+' 号心象卡';
- const valid=()=>version===drawVersion&&phase===1;
- function load(){
-  if(!valid())return;
+ const entry=current={id,img,status:'loading'};
+ img.alt='本轮心象卡';img.fetchPriority='high';
+ const formats=['jpg','png','webp','jpeg'];
+ function next(){
+  if(current!==entry)return;
   if(formats.length){img.src='cards/'+id+'.'+formats.shift();return}
- solo.innerHTML='<div class="card single">'+back.replace('<i class="logo"></i>','')+'<div class="face"><span>卡号</span><strong>'+card+'</strong></div></div>';
-  $('sub').textContent='请向现场解读师出示卡号';
+  entry.status='failed';paintCard()
  }
- img.onerror=load;
+ img.onerror=next;
  img.onload=()=>{
-  if(!valid())return;
-  const btn=document.createElement('button');
-  btn.id='picture';btn.setAttribute('aria-label','放大查看第 '+id+' 号卡');
-  btn.append(img);
-  btn.onclick=()=>{zoom.querySelector('img').src=img.src;zoom.showModal()};
-  solo.replaceChildren(btn);
-  $('sub').textContent='第 '+id+' 号 · 点击卡面放大查看';
+  if(current!==entry)return;
+  entry.status='ready';paintCard()
  };
- load();
+ paintCard();next()
+}
+function paintCard(){
+ if(!current||!phase||zoom.open)return;
+ const {img,status,id}=current;
+ const retry=()=>loadCard(id);
+ if(phase>=2){
+  recall.disabled=status==='loading';
+  recall.replaceChildren();
+  if(status==='ready'){
+   const label=document.createElement('span');
+   label.innerHTML='本轮卡面<small>点击放大</small>';
+   recall.append(img,label);recall.onclick=enlarge
+  }else{
+   recall.textContent=status==='loading'?'图片正在加载中…':'重新加载卡面';
+   recall.onclick=retry
+  }
+  return
+ }
+ if(status==='loading'){
+  $('sub').textContent='图片正在加载中…';
+  solo.innerHTML='<div class="card single">'+back+'</div>';
+ }else if(status==='failed'){
+  $('sub').textContent='图片加载失败，可重试或按卡号取卡';
+  solo.innerHTML='<div class="card single">'+back.replace('<i class="logo"></i>','')+'<div class="face"><span>卡号</span><strong>'+id+'</strong><button id="retry">重新加载</button></div></div>';
+  $('retry').onclick=retry;
+ }else{
+  const btn=document.createElement('button');
+  btn.id='picture';btn.setAttribute('aria-label','放大查看本轮卡面');
+  btn.append(img);btn.onclick=enlarge;solo.replaceChildren(btn);
+  $('sub').textContent='第 '+id+' 号 · 点击卡面放大查看'
+ }
 }
 function show(p){
- drawVersion++;
+ recall.hidden=p<2;
+ if(!p){current=null;recall.replaceChildren();recall.onclick=null;zoom.querySelector('img')?.remove()}
  phase=p;fan.hidden=nav.hidden=shuffle.hidden=!!p;stage.style.cursor=p?'default':'grab';solo.innerHTML='';
  $('title').textContent=['OH 心象卡','等待解读','抽取词语','抽取结果'][p];
  $('sub').textContent=['可先洗牌，左右拖动，点击任意一张翻开','请向现场解读师出示卡号','静心片刻，抽取属于你的词语','这个词让你想到了什么？'][p];
  go.textContent=['确认抽卡','下一步 · 抽词','开始抽取','重新开始'][p];
  document.querySelectorAll('.step b').forEach((b,i)=>b.classList.toggle('on',i===Math.min(p,2)));
  if(!p){mix();render()}
- if(p===1){
- $('sub').textContent='正在翻牌…';
- solo.innerHTML='<div class="card single">'+back+'</div>';
- reveal(card,drawVersion);
- }
-
+ if(p){if(current?.id===card)paintCard();else loadCard(card)}
  if(p>=2)solo.innerHTML='<div class="orbit"><svg viewBox="0 0 220 220">'+rings(110,110,102)+'</svg><strong aria-live="polite">'+(p===2?'?':words[num-1])+'</strong></div>';
  if(p===3&&words[num-1].length<=2)solo.querySelector('strong').setAttribute('data-short','');
  try{sessionStorage.setItem('yys-oh-v1',JSON.stringify({p,card,num}))}catch{}
