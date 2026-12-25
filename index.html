@@ -124,6 +124,7 @@ aside p{line-height:1.95;text-align:justify;color:#f3eddb;letter-spacing:.05em;f
 <h1 tabindex="-1" id="prompt"></h1>
 <div id="choices" role="group" aria-labelledby="prompt"></div>
 <div class="row"><button id="previous">上一题</button><button class="btn gold" id="forward">下一题</button></div>
+
 </section>
 <section hidden id="result">
 <div id="pair"><button id="photo" aria-label="放大图卡"></button><div id="word"></div></div>
@@ -138,7 +139,7 @@ aside p{line-height:1.95;text-align:justify;color:#f3eddb;letter-spacing:.05em;f
 <nav id="nav"><button aria-label="上一张" id="prev">‹</button><button aria-label="下一张" id="next">›</button></nav>
 <div class="actions"><button class="btn" id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg>洗牌</button><button id="recall" hidden></button><button id="go" class="btn gold">确认抽卡</button></div>
 <div class="step"><b class="on">壹 · 图卡</b><em></em><b>贰 · 词卡</b><em></em><b>叁 · 心象</b></div>
-<dialog id="zoom" aria-label="放大卡面"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>先用三道小问题回想这一年。答完三题后进入抽卡。</p><p>壹　洗牌后，左右滑动选牌，点「确认抽卡」翻开中央的图卡。也可以直接点选一张牌。点击图片可放大。</p><p>贰　点「抽取词卡」，从 88 张词卡中独立随机抽取一张。</p><p>叁　点「查看结果」，读一读图卡对应的古人之谶和词卡对应的建议。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
+<dialog id="zoom" aria-label="放大卡面"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>先用三道小问题回想这一年。每题都可以跳过，答案不会影响抽卡。</p><p>壹　洗牌后，左右滑动选牌，点「确认抽卡」翻开中央的图卡。也可以直接点选一张牌。点击图片可放大。</p><p>贰　点「抽取词卡」，从 88 张词卡中独立随机抽取一张。</p><p>叁　点「查看结果」，读一读图卡对应的古人之谶和词卡对应的建议。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
 </main>
 <script>
 const $=id=>document.getElementById(id),fan=$('fan'),stage=$('stage'),solo=$('solo'),go=$('go'),nav=$('nav'),shuffle=$('shuffle');
@@ -361,13 +362,7 @@ function frame(flow){
  $('questions').hidden=phase!==-1;
  $('result').hidden=phase!==4;
  window.scrollTo(0,0);
- requestAnimationFrame(()=>{
-  if(phase===-1){
-   const c=$('land'),d=Math.min(devicePixelRatio,2);
-   if(c.width===Math.floor(c.clientWidth*d)&&c.height===Math.floor(c.clientHeight*d))return
-  }
-  landscape()
- })
+ requestAnimationFrame(landscape)
 }
 function ask(i){
  q=i;phase=-1;
@@ -388,16 +383,12 @@ function ask(i){
  update();frame(true);$('prompt').focus({preventScroll:true})
 }
 $('previous').onclick=()=>ask(q-1);
-$('forward').onclick=()=>{
- if(phase!==-1||answers[q]==null)return;
- if(q<2)ask(q+1);
- else if(questions.every((_,i)=>answers[i]!=null))show(0)
-};
-
+$('forward').onclick=()=>q<2?ask(q+1):show(0);
+$('skip').onclick=()=>{answers[q]=null;$('forward').onclick()};
 $('again').onclick=()=>{
  answers=[];current=null;card=num=0;
  $('photo').replaceChildren();recall.replaceChildren();solo.replaceChildren();
- try{sessionStorage.removeItem('yys-oh-v3')}catch{}
+ try{sessionStorage.removeItem('yys-oh-v2')}catch{}
  ask(0)
 };
 function result(){
@@ -412,7 +403,7 @@ function result(){
 }
 
 function show(p){
- try{sessionStorage.setItem('yys-oh-v3',JSON.stringify({p,card,num}))}catch{}
+ try{sessionStorage.setItem('yys-oh-v2',JSON.stringify({p,card,num}))}catch{}
  phase=p;
  if(p===4){result();return}
  frame(false);
@@ -434,7 +425,7 @@ function advance(){
  if(!phase){card=deck[index];show(1);setTimeout(()=>tone(4),250);return}
  if(phase===1){show(2);return}
  if(phase===3){show(4);return}
- num=random(words.length)+1;try{sessionStorage.setItem('yys-oh-v3',JSON.stringify({p:3,card,num}))}catch{}busy=true;go.disabled=true;go.textContent='抽取中…';solo.classList.add('rolling');
+ num=random(words.length)+1;try{sessionStorage.setItem('yys-oh-v2',JSON.stringify({p:3,card,num}))}catch{}busy=true;go.disabled=true;go.textContent='抽取中…';solo.classList.add('rolling');
  const out=solo.querySelector('strong');out.setAttribute('aria-live','off');let i=0;
  // Split each original interval in half, keeping the same 2643 ms timeline.
  const begin=performance.now();
@@ -456,7 +447,7 @@ function advance(){
 }
 go.onclick=advance;
 fan.innerHTML=repeat(88,i=>'<div class="card" data-i="'+i+'" aria-hidden="true">'+back+'</div>');
-landscape();let saved;try{saved=JSON.parse(sessionStorage.getItem('yys-oh-v3'))}catch{}
+landscape();let saved;try{saved=JSON.parse(sessionStorage.getItem('yys-oh-v2'))}catch{}
 if(saved&&saved.p){card=saved.card;num=saved.num;show(saved.p)}else ask(0);
 let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{landscape();if(!phase)render()},120)}
 </script></html>
