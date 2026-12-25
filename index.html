@@ -79,20 +79,67 @@ main{--w:min(41vw,21.8vh,184px)}header{padding:18px 5%}.brand{font-size:18px;gap
  #recall img{max-width:14vw;max-height:46px}
  #recall:disabled{font-size:12px}
 }
+main.flow{height:auto;min-height:100svh;display:grid;place-items:center;padding:82px 0 28px;background:radial-gradient(ellipse at 50% 30%,#1c4846,#092224 62%,#061719)}
+.flow .intro,.flow #stage,.flow .actions,.flow .step{display:none}
+#questions,#result{width:min(91%,620px)}
+.kicker,h2{display:flex;align-items:center;justify-content:center;gap:15px;font-size:16px;font-weight:500;letter-spacing:.22em;color:#edcb8a;margin:0}
+.kicker:before,.kicker:after,h2:before,h2:after{content:'';height:1px;width:48px;background:linear-gradient(90deg,transparent,#cca763)}
+.kicker:after,h2:after{transform:scaleX(-1)}
+#prompt{font-size:clamp(21px,3.9vw,29px);letter-spacing:.06em;line-height:1.65;text-wrap:balance;margin:18px auto 23px}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#choices button{border:1px solid #cfb37a77;background:#0a2528e8;border-radius:7px;padding:12px 8px;min-height:51px;color:#eeeada;letter-spacing:.04em;text-wrap:balance;line-height:1.6}
+#choices button:last-child:nth-child(odd){grid-column:1/-1}
+#choices button[aria-pressed=true]{color:#ffdf9d;background:#29524b;border-color:#edc583;box-shadow:inset 0 0 0 3px #204440,inset 0 0 0 4px #d6b37988}
+#choices button:hover{border-color:#efce8d}
+.row{margin:22px auto 0;gap:20px}
+.row button:not(.gold){height:46px;color:#ede4cf}
+#forward:disabled{opacity:.52;cursor:default}
+#questions small{display:block;color:#bdd0c6;margin-top:17px;letter-spacing:.1em}
+#pair{display:flex;justify-content:center;gap:clamp(14px,3vw,28px);margin:0 auto clamp(21px,3.6vh,40px)}
+#pair>*{width:min(39vw,23svh,205px);aspect-ratio:3/4;border:1px solid #e7c380;border-radius:9px;overflow:hidden;box-shadow:0 6px 20px #0006}
+#photo{cursor:zoom-in}
+#photo img{display:block;width:100%;height:100%;object-fit:contain}
+#word{display:grid;place-items:center;background:radial-gradient(#24504b,#0b2528 76%);box-shadow:inset 0 0 0 5px #0b2528,inset 0 0 0 6px #b89a60,0 6px 20px #0006;position:relative}
+#word svg{width:87%;position:absolute;opacity:.73}
+#word strong{writing-mode:vertical-rl;font-size:min(9vw,5svh,45px);font-weight:500;letter-spacing:.12em;text-indent:.12em;color:#ffe6b0}
+#word.long strong{font-size:min(5.3vw,3svh,26px)}
+#result{user-select:text}
+blockquote{font-size:clamp(21px,3.2vh,30px);line-height:1.65;letter-spacing:.055em;color:#fff0ce;text-wrap:balance;margin:10px auto 5px}
+cite{display:block;font-style:normal;font-size:14px;color:#c9d9cf}
+aside{background:#092427ed;border:1px solid #d5b07070;border-radius:10px;padding:18px 6%;margin:clamp(19px,3vh,32px) auto 22px}
+aside p{line-height:1.95;text-align:justify;color:#f3eddb;letter-spacing:.05em;font-size:clamp(16px,2vh,19px);margin:10px 0 0}
+#again{margin:auto}
+@media(max-width:520px){#choices{gap:8px}#choices button{font-size:14px;letter-spacing:0;padding:9px 4px}.row{gap:13px}.row .gold{min-width:42vw}.step{letter-spacing:1px;gap:9px}}
+@media(max-height:710px){main.flow{padding-top:72px}#prompt{margin:12px auto}.row{margin-top:14px}}
+.flow nav{display:none}
+#prompt{outline:none}
 </style>
-<main>
+<main class="flow">
 <canvas id="land"></canvas>
 <header><div class="brand"><i class="logo"></i>玉瑶司</div><div class="tools">
 <button id="sound" class="round" aria-label="开启音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="m16 10 5 5m0-5-5 5"/></svg></button>
 <button id="help" class="round" aria-label="玩法说明"><svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6 3.5Q12 12.5 12 15M12 19v.2"/></svg></button></div></header>
+<section hidden id="questions">
+<div class="kicker" id="progress"></div>
+<h1 tabindex="-1" id="prompt"></h1>
+<div id="choices" role="group" aria-labelledby="prompt"></div>
+<div class="row"><button id="previous">上一题</button><button class="btn gold" id="forward">下一题</button><button id="skip">跳过</button></div>
+<small>单选，可跳过。答案不影响抽卡。</small>
+</section>
+<section hidden id="result">
+<div id="pair"><button id="photo" aria-label="放大图卡"></button><div id="word"></div></div>
+<h2>古人之谶</h2><blockquote id="quote"></blockquote><cite id="source"></cite>
+<aside><h2>当下的建议</h2><p id="advice"></p></aside>
+<button id="again" class="btn gold">重新开始</button>
+</section>
 <div class="intro" aria-live="polite">
 <svg class="moon" viewBox="0 0 196 38" fill="#ebc98b"><defs><radialGradient id="sun" cx=".35" cy=".3" r=".8"><stop stop-color="#fff4cc"/><stop offset="1" stop-color="#d4a454"/></radialGradient><g id="phase"><path d="M0 19h37m22 0h16" stroke="#d6b371" stroke-width=".7"/><path d="M21 15l2 3 4 1-4 1-2 3-1-3-4-1 4-1ZM53 10a9 9 0 1 0 0 18 11 11 0 0 1 0-18"/></g></defs><use href="#phase"/><use href="#phase" transform="translate(196) scale(-1 1)"/><circle cx="98" cy="19" r="17" fill="none" stroke="#ebc98b" stroke-width=".6"/><circle cx="98" cy="19" r="13" fill="url(#sun)"/></svg>
 <h1 id="title">OH 心象卡</h1><div id="sub" class="sub">可先洗牌，左右拖动，点击任意一张翻开</div></div>
 <section id="stage" aria-label="可先洗牌，左右拖动或用方向键选牌，点击任意一张牌翻开"><div id="fan"></div><div id="solo"></div></section>
 <nav id="nav"><button aria-label="上一张" id="prev">‹</button><button aria-label="下一张" id="next">›</button></nav>
 <div class="actions"><button class="btn" id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg>洗牌</button><button id="recall" hidden></button><button id="go" class="btn gold">确认抽卡</button></div>
-<div class="step"><b class="on">壹 · 抽卡</b><em></em><b>贰 · 解读</b><em></em><b>叁 · 抽词</b></div>
-<dialog id="zoom" aria-label="放大卡面"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>壹　静心想好一个问题。可以先洗牌，左右拖动浏览牌阵，点击任意一张牌直接翻开。也可用下方箭头选牌，再点「确认抽卡」翻开中央的牌。</p><p>贰　点击卡面可放大查看。若仅显示卡号，请取对应的实体卡。解读结束后再进入下一步。</p><p>叁　点击「开始抽取」，随机抽出一个词语。抽词前后都可以点击「本轮卡面」查看大图。点击「重新开始」会清除本轮记录。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
+<div class="step"><b class="on">壹 · 图卡</b><em></em><b>贰 · 词卡</b><em></em><b>叁 · 心象</b></div>
+<dialog id="zoom" aria-label="放大卡面"><button>关闭大图</button></dialog><dialog id="guide"><h2>抽卡说明</h2><p>先用三道小问题回想这一年。每题都可以跳过，答案不会影响抽卡。</p><p>壹　洗牌后，左右滑动选牌，点「确认抽卡」翻开中央的图卡。也可以直接点选一张牌。点击图片可放大。</p><p>贰　点「抽取词卡」，从 88 张词卡中独立随机抽取一张。</p><p>叁　点「查看结果」，读一读图卡对应的古人之谶和词卡对应的建议。</p><button class="btn gold" onclick="this.closest('dialog').close()">知道了</button></dialog>
 </main>
 <script>
 const $=id=>document.getElementById(id),fan=$('fan'),stage=$('stage'),solo=$('solo'),go=$('go'),nav=$('nav'),shuffle=$('shuffle');
@@ -141,7 +188,7 @@ function tone(i=0){
 $('sound').onclick=()=>{audio??=new AudioContext();audio.resume();muted=!muted;$('sound').setAttribute('aria-pressed',!muted);$('sound').setAttribute('aria-label',muted?'开启音效':'关闭音效');$('waves').setAttribute('d',muted?'m16 10 5 5m0-5-5 5':'M16 8q4 4 0 8m3-11q7 7 0 14');tone(2)}
 $('help').onclick=()=>$('guide').showModal();
 function random(n){let v;do{v=crypto.getRandomValues(new Uint32Array(1))[0]}while(v>=4294967296-4294967296%n);return v%n}
-const words='羞辱 分享 停止 摄取 梦想 游戏 诙谐 聪明 道歉 等候 孤独 哀伤 丢脸 前进 色情 危险 上司 父亲 丑陋 受害者 敌对 羞愧 尴尬 放开 奇妙 改变 违背 亏欠 坚定 执着 习惯 失败 错误 付出 生气 焦虑 权力游戏 吸引 欢笑 攻击 憎恶 厌烦 犹豫 退省 不喜欢 恐惧 希望 破坏 女人 压抑 幻想 感情 痛苦 同性恋 腐朽 罪恶感 混乱 愚蠢 男性 固执 奴隶 疲惫 强迫 顺应 专家 威胁 谎言 应该 喜悦 循环 孩童 成功 开始 夸赞 躲藏 姿态 消除 母亲 家 弄巧成拙 陌生人 抗拒 憎恨 依赖 爱情 外表 坚定 执着'.split(' ');
+const [questions,quotes,entries]=[[["如果这一年是一个画面，它更接近哪一类？", ["火、灯、余烬", "水、雨、河、海", "山、墙、门、石头", "风、窗帘、树、草", "路、桥、车站、走廊", "房间、镜子、空椅、床", "人群、桌子、手、背影", "动物、鸟、马、鱼、猫、狗", "说不清"]], ["遇到卡住的时候，你通常先做什么？", ["推进", "等一等", "绕过去", "停下来", "找人", "自己扛", "说不清"]], ["这一年，你最常对自己说的一句话，更接近哪一类？", ["撑住、扛过去、好累", "再等等、以后再说、看情况", "我不行、还不够、我应该", "算了、随便、都行", "我怕、不敢、万一呢", "没事、我可以、不用管我", "必须、不能错、不能停", "说不清 / 不想选"]]], [["天行健，君子以自强不息。", "（《周易·乾卦·象传》）"], ["君子不器。", "（《论语·为政》）"], ["逝者如斯夫，不舍昼夜。", "（《论语·子罕》）"], ["知人者智，自知者明。", "（《老子·三十三章》）"], ["穷则独善其身，达则兼善天下。", "（《孟子·尽心上》）"], ["地势坤，君子以厚德载物。", "（《周易·坤卦·象传》）"], ["蒙以养正，圣功也。", "（《周易·蒙卦·彖传》）"], ["老吾老以及人之老。", "（《孟子·梁惠王上》）"], ["君子素其位而行，不愿乎其外。", "（《中庸》）"], ["遁世无闷。", "（《周易·乾卦·文言》）"], ["千里之行，始于足下。", "（《老子·六十四章》）"], ["解铃还须系铃人。", "（禅宗语，出《指月录》）"], ["锲而不舍，金石可镂。", "（《荀子·劝学》）"], ["小不忍则乱大谋。", "（《论语·卫灵公》）"], ["同声相应，同气相求。", "（《周易·乾卦·文言》）"], ["君子和而不同。", "（《论语·子路》）"], ["君子以朋友讲习。", "（《周易·兑卦·象传》）"], ["君子求诸己，小人求诸人。", "（《论语·卫灵公》）"], ["二人同心，其利断金。", "（《周易·系辞上》）"], ["飘风不终朝，骤雨不终日。", "（《老子·二十三章》）"], ["上善若水。", "（《老子·八章》）"], ["君子藏器于身，待时而动。", "（《周易·系辞下》）"], ["知其不可而为之。", "（《论语·宪问》）"], ["行到水穷处，坐看云起时。", "（王维《终南别业》）"], ["过犹不及。", "（《论语·先进》）"], ["星星之火，可以燎原。", "（《尚书·盘庚上》）"], ["君子以遏恶扬善，顺天休命。", "（《周易·大有卦·象传》）"], ["君子以自昭明德。", "（《周易·晋卦·象传》）"], ["吾日三省吾身。", "（《论语·学而》）"], ["大音希声，大象无形。", "（《老子·四十一章》）"], ["知止而后有定。", "（《大学》）"], ["质胜文则野，文胜质则史。", "（《论语·雍也》）"], ["君子以多识前言往行，以畜其德。", "（《周易·大畜卦·象传》）"], ["损之又损，以至于无为。", "（《老子·四十八章》）"], ["譬如为山，未成一篑，止，吾止也。", "（《论语·子罕》）"], ["君子以朋友讲习。", "（《周易·兑卦·象传》）"], ["君子固穷，小人穷斯滥矣。", "（《论语·卫灵公》）"], ["巧言令色，鲜矣仁。", "（《论语·学而》）"], ["过则勿惮改。", "（《论语·学而》）"], ["君子喻于义，小人喻于利。", "（《论语·里仁》）"], ["老者安之，朋友信之，少者怀之。", "（《论语·公冶长》）"], ["含德之厚，比于赤子。", "（《老子·五十五章》）"], ["道不同，不相为谋。", "（《论语·卫灵公》）"], ["存乎人者，莫良于眸子。", "（《孟子·离娄上》）"], ["君子之交淡若水。", "（《庄子·山木》）"], ["德不孤，必有邻。", "（《论语·里仁》）"], ["非礼勿视。", "（《论语·颜渊》）"], ["君子以立不易方。", "（《周易·恒卦·象传》）"], ["君子以虚受人。", "（《周易·咸卦·象传》）"], ["己所不欲，勿施于人。", "（《论语·卫灵公》）"], ["大人者，不失其赤子之心者也。", "（《孟子·离娄下》）"], ["君子以同而异。", "（《周易·睽卦·象传》）"], ["枯杨生稊，老夫得其女妻。", "（《周易·大过卦·九二》）"], ["道在迩而求诸远。", "（《孟子·离娄上》）"], ["君子敬以直内，义以方外。", "（《周易·坤卦·文言》）"], ["曲径通幽处。", "（常建《题破山寺后禅院》）"], ["白雪却嫌春色晚。", "（韩愈《春雪》）"], ["君子以常德行，习教事。", "（《周易·坎卦·象传》）"], ["他山之石，可以攻玉。", "（《诗经·小雅·鹤鸣》）"], ["君子以顺德，积小以高大。", "（《周易·升卦·象传》）"], ["君子以言有物而行有恒。", "（《周易·家人卦·象传》）"], ["逝者如斯夫。", "（《论语·子罕》）"], ["君子以明慎用刑而不留狱。", "（《周易·旅卦·象传》）"], ["学而不思则罔。", "（《论语·为政》）"], ["君子以懿文德。", "（《周易·小畜卦·象传》）"], ["满招损，谦受益。", "（《尚书·大禹谟》）"], ["君子以行有恒。", "（《周易·家人卦·象传》）"], ["君子以自强不息。", "（《周易·乾卦·象传》）"], ["鱼相忘于江湖。", "（《庄子·大宗师》）"], ["君子以思不出其位。", "（《周易·艮卦·象传》）"], ["君子以朋友讲习。", "（《周易·兑卦·象传》）"], ["庄周梦为蝴蝶，栩栩然蝴蝶也。", "（《庄子·齐物论》）"], ["君子以申命行事。", "（《周易·巽卦·象传》）"], ["君子以反身修德。", "（《周易·蹇卦·象传》）"], ["君子以救民劝。", "（《周易·涣卦·象传》）"], ["君子以见善则迁，有过则改。", "（《周易·益卦·象传》）"], ["君子以自昭明德。", "（《周易·晋卦·象传》）"], ["君子以明慎用刑。", "（《周易·旅卦·象传》）"], ["君子以思患而预防之。", "（《周易·既济卦·象传》）"], ["君子以致命遂志。", "（《周易·困卦·象传》）"], ["君子以除戎器，戒不虞。", "（《周易·萃卦·象传》）"], ["君子以多识前言往行。", "（《周易·大畜卦·象传》）"], ["君子以财成天地之道。", "（《周易·泰卦·象传》）"], ["君子以经纶。", "（《周易·屯卦·象传》）"], ["君子以果行育德。", "（《周易·蒙卦·象传》）"], ["君子以惩忿窒欲。", "（《周易·损卦·象传》）"], ["君子以言有物。", "（《周易·家人卦·象传》）"], ["君子以远小人，不恶而严。", "（《周易·遁卦·象传》）"]], [["羞辱", "写下当时最想说的那句话，不发给任何人，然后撕掉。你不需要原谅，只需要不再替它保密。"], ["分享", "把一件你一直“等准备好了再说”的小事，告诉一个你信任的人。一句话就够。"], ["停止", "找出那个你一直在“再撑一下”的事，给它设一个截止日期。停，也是一种前进。"], ["摄取", "今天只主动“摄取”一样东西——一本书、一段安静、一顿认真吃的饭。其余的，允许自己错过。"], ["梦想", "把那个念头写成一个下周就能做的、小到不可能失败的动作。梦想不需要宏大，需要一条腿。"], ["游戏", "给自己15分钟做一件没有任何用途的事。不打卡，不分享，不优化。"], ["诙谐", "在一次想说笑话之前，先说一句真的。你会发现，真的东西不一定更重。"], ["聪明", "选一件你“还没想清楚”的小事，先做一个不完美的动作。聪明是资本，不是许可证。"], ["道歉", "如果是欠别人的，发一句简短的话，不解释，不要求回应；如果是欠自己的，写下来，然后允许自己往前走一步。"], ["等候", "把“等”分成两栏——我能影响的和不能影响的。只对第一栏做一件事。"], ["孤独", "给一个你想到但很久没联系的人发一条不需要回复的消息。孤独不需要被消灭，有时候只需要被承认。"], ["哀伤", "给那份哀伤一个具体的容器——一首歌、一张照片、十分钟。不赶它走。"], ["丢脸", "问自己一句：“如果是我朋友遇到这件事，我会怎么看他？”然后把那个回答给自己。"], ["前进", "把“前进”的定义缩小到今天之内能完成的一步。方向可以以后调，脚步不能一直悬着。"], ["色情", "不评判它，只问一句：“它想让我靠近什么，或者逃离什么？”看见，比压抑更有用。"], ["危险", "把一件你一直回避的事，拆成最坏结果和最可能结果。你往往怕的是前者，活的是后者。"], ["上司", "在一次对话里，把你“心里那个判断”用一句不攻击的话说出来。你不需要反抗，只需要不消失。"], ["父亲", "不需要和解，也不需要打电话。只写下你从他那里继承的一个习惯，然后决定：这个习惯，你继续用，还是改一改。"], ["丑陋", "把它写成一个中立的事实，不带形容词。你不需要喜欢它，只需要不再用它审判自己。"], ["受害者", "在一件具体的事上，把“他们对我做了什么”换成“我现在可以做什么”。哪怕只做5%。"], ["敌对", "不接触，不和解。只写下一句：“我真正在意的，不是他，是______。”把敌意翻译成需要。"], ["羞愧", "把“我做了那件事”和“我是一个做过那件事的人”分开。前者是事实，后者是判决。"], ["尴尬", "给那个画面配一句荒诞的旁白，让它从“耻辱”变成“故事”。你不是在否认它，你是在拿回叙述权。"], ["放开", "选一个你“抓着但不享受”的小事，今天主动放一次。放开不是失去，是腾出手。"], ["奇妙", "记下一件今天让你觉得“有点意思”的小事。不需要意义，只需要被看见。"], ["改变", "做一个不改变全局、但打破惯性的小动作。改变不是换一条路，是先换一只脚。"], ["违背", "问自己：那个设定是谁写的？如果是你自己，你可以改；如果是别人，你可以不签。"], ["亏欠", "只处理一笔。能还的，做一个微小动作；不能还的，允许它作为“人生的一部分”存在，不必天天付利息。"], ["坚定", "在一个你很有把握的小问题上，主动问一个人“你怎么看”。听，不会削弱你。"], ["执着", "检查一下：你执着的是目标，还是“不肯放弃”这个姿态本身？如果是后者，今天允许自己休息一次。"], ["习惯", "选一个每天自动发生的小习惯，今天做的时候多问一句“我现在还需要它吗”。不需要马上改，只需要不再自动。"], ["失败", "把那次失败写成一个只有事实、没有评价的版本。你会发现，失败变小了。"], ["错误", "把最近的一个小错误，用你对朋友说话的语气对自己说一遍。你不需要放纵，只需要公平。"], ["付出", "今天的一次付出之前，先停三秒，问一句：“我是想给，还是怕不给会怎样？”"], ["生气", "把生气翻译成一个具体的请求。不说“你太过分了”，说“我需要______”。生气是信号，不是罪名。"], ["焦虑", "把焦虑写成一个“如果……我就可以……”的句子，然后只做“就可以”后面的那一小步。"], ["权力游戏", "在一次对话里，主动把决定权让出去一次，哪怕只是一件小事。你会发现，松手不会让你变小。"], ["吸引", "展示一个不在你“吸引力清单”上的真实侧面。被看见，比被喜欢更解渴。"], ["欢笑", "找一个让你不需要表演的人或场景，待十分钟。欢笑不需要理由，需要安全。"], ["攻击", "把攻击性用在一件需要推进的事上，而不是一个人身上。它不是坏东西，它需要方向。"], ["憎恶", "把“我憎恶______”改写成“我珍视______”。憎恶是底线的背面。"], ["厌烦", "在一件让你厌烦的事里，找到那个你真正在意的“为什么”，或者允许自己退出。"], ["犹豫", "给自己一个“今天不选，但为选择做一件事”的动作——查一个信息、问一个人、写下一个后果。犹豫不需要被消灭，需要被推进。"], ["退省", "复盘时只问两个问题：“我学到了什么？”“下一次我会做哪一点不同？”到此为止。"], ["不喜欢", "把其中一个“不喜欢”用不伤害的方式说出来。你不必喜欢所有事，但不必替它们保密。"], ["恐惧", "给恐惧定一个具体的形状——它是什么颜色、多大、在哪个位置。一旦具体，它就不再无限。"], ["希望", "把希望写成一个人可验证的小假设，然后做一个最小测试。希望不需要保证，需要一条腿。"], ["破坏", "不破坏关系，不破坏自己。破坏一个旧习惯、一个旧说法、一个旧安排。破坏可以是建设的前一步。"], ["女人", "允许一个人为你做一件小事，不拒绝，不马上还回去。"], ["压抑", "给那个被按下去的东西十分钟的合法存在时间——写、画、走、说，都行。压抑不是错，一直压着才是消耗。"], ["幻想", "把幻想里的一个元素搬到现实里，做一次迷你版。"], ["感情", "把你在关系里真正需要的那样东西，用一个词说出来。不是“对我好”，是更具体的那个词。"], ["痛苦", "不需要倾诉，只把痛苦从“一团”拆成“几件”。拆开，它就不再是一整块。"], ["同性恋", "允许那一部分在一个安全的小空间里出现。不需要宣告，只需要不否认。"], ["腐朽", "找一件功能还在、但已经不再滋养你的事，停掉它。腐朽不是突然发生的，是每天多用了一次。"], ["罪恶感", "问那个声音：“你是从谁那里学来的？”如果是你自己的标准，你可以调整；如果是别人的，你可以还回去。"], ["混乱", "把混乱倒到纸上，不整理，只倒。然后只圈出一个今天能碰的。"], ["愚蠢", "在一件小事上主动允许自己“不聪明”一次。问一个“笨问题”，试一个“笨办法”。蠢是聪明的入口。"], ["男性", "把一件“本来该你扛”的小事交出去。力量不是一直站着，是知道什么时候坐下。"], ["固执", "区分一下：你坚持的是原则，还是姿势？如果是姿势，今天松一次。"], ["奴隶", "把“我必须”改写成“我选择，因为______”。如果找不到“因为”，那件事值得重新谈。"], ["疲惫", "给自己一段“不在线”的时间，哪怕15分钟。关掉一个通道，只留一个。"], ["强迫", "选一条“必须”，今天故意不按它做一次，看看天会不会塌。通常不会。"], ["顺应", "在一件“顺着来”的事上，问一句“我真正想要的是什么”。顺应可以是策略，不能是全部。"], ["专家", "在一个安全的场合，说一次“这个我不确定”。你的价值不靠“全知”来证明。"], ["威胁", "把威胁写成一个具体的句子，然后问：“它最坏能怎样？我能承受哪一部分？”威胁一旦被拆开，就会变小。"], ["谎言", "不需要全部坦白。只对一件小事说一句真的。真实不需要一次到位，需要一次开始。"], ["应该", "选一条“应该”，问一句“这是谁的应该？”如果不是你的，今天可以暂时不执行。"], ["喜悦", "记下一件今天让你嘴角动了一下的小事。喜悦不需要配得上什么。"], ["循环", "不急着跳出去。先找：这个循环里，哪一步是重复的？找到那一步，就是出口的起点。"], ["孩童", "让那个部分出来做一件小事，不批评它。它不需要被“修正”，它需要被允许。"], ["成功", "把一件你做得不错的事，认真地说给自己听一遍。不谦虚，不转折，只陈述。居安思危的第一步，是先知道“安”在哪里。"], ["开始", "用一个粗糙的版本开始。开始不是发令枪，是你先动了一下。"], ["夸赞", "给一个人一句具体的、不夸张的夸赞，关于他做的一件事，不是他的天赋。具体，才不像是客套。"], ["躲藏", "在一个低风险的场合，露出一点你平时藏着的部分。一点点就够。"], ["姿态", "在一个小场合里，让那个距离缩小一厘米。不需要全部拆掉，只需要不一直演。"], ["消除", "先不消除。给它一个位置，让它待着。有些东西不需要被消灭，只需要不再主导。"], ["母亲", "写下一件你从她那里得到的、你真正想保留的东西。不评价整体，只认领一件。"], ["家", "给“家”下一个你自己的定义，用三个词。然后看：你现在的生活里，缺哪个词？"], ["弄巧成拙", "把那件事里的“巧”拿掉，用最笨、最直接的方式重做一小步。笨办法常常更稳。"], ["陌生人", "在一次低风险的接触里，先说一句真的话，不防御。陌生人不需要变成朋友，只需要不全是“背景”。"], ["抗拒", "把那个“不”说在一个安全的地方，或者写下来。抗拒不是错，它是边界在说话。"], ["憎恨", "不要求自己放下。只问：“这份恨，现在还在为我做什么？”如果它已经不再服务于你，你可以慢慢松手。"], ["依赖", "在一件小事上练习一次“自己来”，不是切断关系，是增加一个支点。"], ["爱情", "把你最想要的那样东西用一个具体的动作表达出来，而不是等对方猜。爱不需要完美，需要可识别。"], ["外表", "在一个不需要表演的场合，让自己“普通”一次。外表是工具，不是判决。"], ["坚定", "你不需要一直坚定，你只需要在关键的那一件事上不后退。找出那件事，做它的最小一步。"], ["执着", "你执着的东西，如果是滋养你的，继续；如果是消耗你的，今天松一格。执着不需要放弃，需要校准。"]]],words=entries.map(e=>e[0]);
 let deck=[],index=0,phase=0,busy=false,card=0,num=0;
 function mix(){deck=Array.from({length:88},(_,i)=>i+1);for(let i=87;i;i--){let k=random(i+1);[deck[i],deck[k]]=[deck[k],deck[i]]}index=0}
 function render(){
@@ -246,7 +293,7 @@ shuffle.onclick=async()=>{
 const zoom=$('zoom'),recall=$('recall');
 let current=null;
 zoom.onclick=()=>zoom.close();
-zoom.onclose=()=>{if(current?.status==="ready"&&zoom.contains(current.img))(phase===1?$("picture"):recall).prepend(current.img)};
+zoom.onclose=()=>{if(current?.status==="ready"&&zoom.contains(current.img))(phase===1?$("picture"):phase===4?$("photo"):recall).prepend(current.img)};
 function enlarge(){
  if(current?.status!=='ready')return;
  zoom.prepend(current.img);
@@ -273,6 +320,13 @@ function paintCard(){
  if(!current||!phase||zoom.open)return;
  const {img,status,id}=current;
  const retry=()=>loadCard(id);
+ if(phase===4){
+  const photo=$('photo');
+  photo.disabled=status==='loading';
+  if(status==='ready'){photo.replaceChildren(img);photo.onclick=enlarge}
+  else{photo.textContent=status==='loading'?'加载中…':'重新加载';photo.onclick=retry}
+  return
+ }
  if(phase>=2){
   recall.disabled=status==='loading';
   recall.replaceChildren();
@@ -297,29 +351,80 @@ function paintCard(){
   const btn=document.createElement('button');
   btn.id='picture';btn.setAttribute('aria-label','放大查看本轮卡面');
   btn.append(img);btn.onclick=enlarge;solo.replaceChildren(btn);
-  $('sub').textContent='第 '+id+' 号 · 点击卡面放大查看'
+  $('sub').textContent='轻触卡面，放大查看'
  }
 }
+const main=document.querySelector('main');
+let answers=[],q=0;
+function frame(flow){
+ main.classList.toggle('flow',flow);
+ $('questions').hidden=phase!==-1;
+ $('result').hidden=phase!==4;
+ window.scrollTo(0,0);
+ requestAnimationFrame(landscape)
+}
+function ask(i){
+ q=i;phase=-1;
+ const [prompt,options]=questions[i];
+ $('progress').textContent='心象卡 · 第'+['一','二','三'][i]+'问';
+ $('prompt').innerText=prompt.replace('，','，\n');
+ $('previous').hidden=!i;
+ $('forward').textContent=i===2?'进入抽卡':'下一题';
+ const update=()=>{
+  $('forward').disabled=answers[i]==null;
+  [...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',answers[i]===k))
+ };
+ $('choices').replaceChildren(...options.map((s,k)=>{
+  const b=document.createElement('button');b.textContent=s;
+  b.onclick=()=>{answers[i]=k;update();tone(k)};
+  return b
+ }));
+ update();frame(true);$('prompt').focus({preventScroll:true})
+}
+$('previous').onclick=()=>ask(q-1);
+$('forward').onclick=()=>q<2?ask(q+1):show(0);
+$('skip').onclick=()=>{answers[q]=null;$('forward').onclick()};
+$('again').onclick=()=>{
+ answers=[];current=null;card=num=0;
+ $('photo').replaceChildren();recall.replaceChildren();solo.replaceChildren();
+ try{sessionStorage.removeItem('yys-oh-v2')}catch{}
+ ask(0)
+};
+function result(){
+ const [quote,source]=quotes[card-1], [name,advice]=entries[num-1];
+ $('quote').textContent=quote;$('source').textContent=source;
+ $('advice').textContent=advice;
+ $('word').innerHTML='<svg viewBox="0 0 220 220" aria-hidden="true">'+rings(110,110,102)+'</svg><strong></strong>';
+ $('word').lastChild.textContent=name;
+ $('word').classList.toggle('long',name.length>2);
+ frame(true);
+ if(Number(current?.id)===card)paintCard();else loadCard(String(card).padStart(2,"0"));
+}
+
 function show(p){
+ try{sessionStorage.setItem('yys-oh-v2',JSON.stringify({p,card,num}))}catch{}
+ phase=p;
+ if(p===4){result();return}
+ frame(false);
  recall.hidden=p<2;
  if(!p){current=null;recall.replaceChildren();recall.onclick=null;zoom.querySelector('img')?.remove()}
  phase=p;fan.hidden=nav.hidden=shuffle.hidden=!!p;stage.style.cursor=p?'default':'grab';solo.innerHTML='';
- $('title').textContent=['OH 心象卡','等待解读','抽取词语','抽取结果'][p];
- $('sub').textContent=['可先洗牌，左右拖动，点击任意一张翻开','请向现场解读师出示卡号','静心片刻，抽取属于你的词语','这个词让你想到了什么？'][p];
- go.textContent=['确认抽卡','下一步 · 抽词','开始抽取','重新开始'][p];
- document.querySelectorAll('.step b').forEach((b,i)=>b.classList.toggle('on',i===Math.min(p,2)));
+ $('title').textContent=['OH 心象卡','你的图卡','抽取词卡','你的词卡'][p];
+ $('sub').textContent=['左右滑动选牌，或直接点选一张','轻触卡面，放大查看','静下心来，凭直觉抽一个词',''][p];
+ go.textContent=['确认抽卡','下一步 · 抽词卡','抽取词卡','查看结果'][p];
+ document.querySelectorAll('.step b').forEach((b,i)=>b.classList.toggle('on',i===Math.floor(p/2)));
  if(!p){mix();render()}
- if(p){if(current?.id===card)paintCard();else loadCard(card)}
+ if(p){if(Number(current?.id)===card)paintCard();else loadCard(card<10?"0"+card:String(card))}
  if(p>=2)solo.innerHTML='<div class="orbit"><svg viewBox="0 0 220 220">'+rings(110,110,102)+'</svg><strong aria-live="polite">'+(p===2?'?':words[num-1])+'</strong></div>';
  if(p===3&&words[num-1].length<=2)solo.querySelector('strong').setAttribute('data-short','');
- try{sessionStorage.setItem('yys-oh-v1',JSON.stringify({p,card,num}))}catch{}
+
 }
 function advance(){
  if(busy)return;tone(2);
- if(!phase){card=deck[index];show(1);busy=true;setTimeout(()=>busy=false,750);setTimeout(()=>tone(4),250);return}
- if(phase===1){show(2);busy=true;setTimeout(()=>busy=false,350);return}
- if(phase===3){card=num=0;show(0);return}
- num=random(words.length)+1;try{sessionStorage.setItem('yys-oh-v1',JSON.stringify({p:3,card,num}))}catch{}busy=true;go.disabled=true;go.textContent='抽取中…';solo.classList.add('rolling');
+ if(!phase){card=deck[index];show(1);setTimeout(()=>tone(4),250);return}
+ if(phase===1){show(2);return}
+ if(phase===3){show(4);return}
+ num=random(words.length)+1;try{sessionStorage.setItem('yys-oh-v2',JSON.stringify({p:3,card,num}))}catch{}busy=true;go.disabled=true;go.textContent='抽取中…';solo.classList.add('rolling');
  const out=solo.querySelector('strong');out.setAttribute('aria-live','off');let i=0;
  // Split each original interval in half, keeping the same 2643 ms timeline.
  const begin=performance.now();
@@ -341,7 +446,7 @@ function advance(){
 }
 go.onclick=advance;
 fan.innerHTML=repeat(88,i=>'<div class="card" data-i="'+i+'" aria-hidden="true">'+back+'</div>');
-landscape();let saved;try{saved=JSON.parse(sessionStorage.getItem('yys-oh-v1'))}catch{}
-if(saved&&saved.p){card=saved.card;num=saved.num;show(saved.p)}else show(0);
+landscape();let saved;try{saved=JSON.parse(sessionStorage.getItem('yys-oh-v2'))}catch{}
+if(saved&&saved.p){card=saved.card;num=saved.num;show(saved.p)}else ask(0);
 let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{landscape();if(!phase)render()},120)}
 </script></html>
